@@ -9,7 +9,6 @@ const ACAO: Partial<Record<StatusPedido, { proximo: StatusPedido; texto: string;
   RECEBIDO:   { proximo: 'CONFIRMADO',   texto: 'Confirmar pedido',      cor: 'bg-blue-700 hover:bg-blue-600' },
   CONFIRMADO: { proximo: 'EM_PREPARO',   texto: 'Iniciar preparo',       cor: 'bg-yellow-700 hover:bg-yellow-600' },
   EM_PREPARO: { proximo: 'PRONTO',       texto: 'Marcar como pronto',    cor: 'bg-green-700 hover:bg-green-600' },
-  PRONTO:     { proximo: 'SAIU_ENTREGA', texto: 'Saiu para entrega',     cor: 'bg-purple-700 hover:bg-purple-600' },
 };
 
 // Quadro da cozinha: pedidos ativos, do mais antigo para o mais novo, atualizando a cada 10 s.
@@ -67,6 +66,7 @@ const ACAO: Partial<Record<StatusPedido, { proximo: StatusPedido; texto: string;
               <button (click)="iniciarCancelamento(p.id)" class="w-full rounded-xl py-2 text-sm border border-red-800 text-red-400 hover:bg-red-900/30 mt-2">Cancelar pedido</button>
             }
           }
+          @if(p.status==='PRONTO'){<p class="text-center text-xs text-purple-300 bg-purple-900/20 border border-purple-800/50 rounded-xl py-2 mt-1">🛵 Aguardando um entregador aceitar</p>}
           @if(acao[p.status]; as a){
             <button (click)="avancar(p, a.proximo)" [disabled]="enviando()===p.id" class="w-full text-white rounded-xl py-2.5 text-sm transition-colors mt-1 disabled:opacity-50" [class]="a.cor">
               {{enviando()===p.id ? 'Enviando...' : a.texto}}

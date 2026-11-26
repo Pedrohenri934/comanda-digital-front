@@ -59,6 +59,15 @@ const FLUXO: StatusPedido[] = ['RECEBIDO', 'CONFIRMADO', 'EM_PREPARO', 'PRONTO',
             </div>
             @if(p.status==='CANCELADO'){<p class="text-red-400 text-sm">Cancelado: {{p.motivoCancelamento}}</p>}
             @if(erros()[p.id]){<div class="bg-red-900/30 border border-red-800/50 text-red-400 rounded-lg px-3 py-2 text-xs">{{erros()[p.id]}}</div>}
+            @if(p.status==='PRONTO'){
+              <div class="flex flex-wrap items-end gap-2">
+                <p class="text-xs text-purple-300">🛵 Aguardando um entregador aceitar</p>
+                <div class="flex items-center gap-2 ml-auto">
+                  <input [(ngModel)]="motivo" placeholder="Motivo do cancelamento" maxlength="255" class="bg-[#1e1e1e] border border-neutral-700 text-white rounded-xl px-3 py-2 text-sm outline-none focus:border-red-700 placeholder:text-neutral-600"/>
+                  <button (click)="cancelar(p)" class="px-4 py-2 rounded-xl text-sm border border-red-800 text-red-400 hover:bg-red-900/30">Cancelar pedido</button>
+                </div>
+              </div>
+            }
             @if(proximo(p.status); as prox){
               <div class="flex flex-wrap items-end gap-2">
                 <button (click)="mudar(p, prox)" class="px-4 py-2 rounded-xl text-sm bg-red-800 hover:bg-red-700 text-white">Avançar para: {{info[prox].label}}</button>
@@ -104,7 +113,8 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
     });
   }
 
-  proximo(st: StatusPedido): StatusPedido | null { const i = FLUXO.indexOf(st); return i >= 0 && i < FLUXO.length - 1 ? FLUXO[i + 1] : null; }
+  // PRONTO nao avanca na mao: so um entregador aceitando leva o pedido para SAIU_ENTREGA.
+  proximo(st: StatusPedido): StatusPedido | null { if (st === 'PRONTO') return null; const i = FLUXO.indexOf(st); return i >= 0 && i < FLUXO.length - 1 ? FLUXO[i + 1] : null; }
 
   mudar(p: PedidoGestao, novo: StatusPedido, motivo?: string) {
     this.erros.update(m => ({ ...m, [p.id]: '' }));
